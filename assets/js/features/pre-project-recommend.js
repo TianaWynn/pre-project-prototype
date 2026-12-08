@@ -177,13 +177,27 @@
     setStatus('', '');
     if (nameInput.value.trim()) recommend();
   });
+  const requiredFields = [nameInput, document.getElementById('grade'), document.getElementById('group'), document.getElementById('department')].filter(Boolean);
+  requiredFields.forEach(field => {
+    const clearInvalid = () => field.classList.remove('invalid');
+    field.addEventListener('input', clearInvalid);
+    field.addEventListener('change', clearInvalid);
+  });
   document.getElementById('form').addEventListener('submit', event => {
-    if (lineInput.value && byCode.get(lineInput.value)?.isLeaf) return;
+    const lineValid = Boolean(lineInput.value && byCode.get(lineInput.value)?.isLeaf);
+    const emptyField = requiredFields.find(field => !String(field.value ?? '').trim());
+    if (lineValid && !emptyField) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    linePicker.textContent = '请选择二级品线';
-    linePicker.classList.add('invalid');
-    linePicker.focus();
+    if (emptyField) {
+      emptyField.classList.add('invalid');
+      emptyField.focus();
+    }
+    if (!lineValid) {
+      linePicker.textContent = '请选择二级品线';
+      linePicker.classList.add('invalid');
+      if (!emptyField) linePicker.focus();
+    }
   }, true);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') closeLineDropdown();
